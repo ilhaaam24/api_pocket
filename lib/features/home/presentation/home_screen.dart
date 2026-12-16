@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -6,8 +7,9 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/http_method_badge.dart';
+import '../../request_builder/presentation/controllers/request_builder_controller.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   String _greetingText() {
@@ -22,7 +24,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -102,13 +104,21 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             _QuickRequestCard(
-              onTap: () => context.push(AppRoutes.requestBuilder),
+              onTap: () {
+                ref
+                    .read(requestBuilderControllerProvider.notifier)
+                    .loadQuickSample();
+                context.push(AppRoutes.requestBuilder);
+              },
             ),
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: () => context.push(AppRoutes.requestBuilder),
+                onPressed: () {
+                  ref.read(requestBuilderControllerProvider.notifier).reset();
+                  context.push(AppRoutes.requestBuilder);
+                },
                 icon: const Icon(Icons.add_rounded),
                 label: const Text('New Request'),
               ),
