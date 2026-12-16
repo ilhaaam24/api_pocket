@@ -56,6 +56,8 @@ class _RequestUrlBarState extends State<RequestUrlBar> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Column(
@@ -63,14 +65,14 @@ class _RequestUrlBarState extends State<RequestUrlBar> {
         children: [
           Container(
             decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: widget.urlError != null
-                    ? AppColors.error
-                    : AppColors.border,
-                width: widget.urlError != null ? 1.4 : 1,
-              ),
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: widget.urlError != null
+                  ? Border.all(
+                      color: colors.error.withValues(alpha: 0.7),
+                      width: 1.2,
+                    )
+                  : null,
             ),
             child: Row(
               children: [
@@ -80,12 +82,12 @@ class _RequestUrlBarState extends State<RequestUrlBar> {
                     child: DropdownButton<HttpMethod>(
                       key: const Key('http_method_dropdown'),
                       value: widget.method,
-                      dropdownColor: AppColors.surfaceElevated,
-                      borderRadius: BorderRadius.circular(12),
-                      icon: const Icon(
+                      dropdownColor: colors.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      icon: Icon(
                         Icons.keyboard_arrow_down_rounded,
                         size: 18,
-                        color: AppColors.textMuted,
+                        color: colors.textMuted,
                       ),
                       items: HttpMethod.values.map((method) {
                         return DropdownMenuItem<HttpMethod>(
@@ -103,8 +105,8 @@ class _RequestUrlBarState extends State<RequestUrlBar> {
                 ),
                 Container(
                   width: 1,
-                  height: 28,
-                  color: AppColors.border,
+                  height: 24,
+                  color: colors.divider,
                   margin: const EdgeInsets.symmetric(horizontal: 6),
                 ),
                 Expanded(
@@ -117,11 +119,11 @@ class _RequestUrlBarState extends State<RequestUrlBar> {
                     enableSuggestions: false,
                     textInputAction: TextInputAction.done,
                     onChanged: widget.onUrlChanged,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'https://api.example.com/users',
                       hintStyle: TextStyle(
                         fontFamily: AppTypography.monoFontFamily,
-                        color: AppColors.textMuted,
+                        color: colors.textMuted,
                         fontSize: 13,
                       ),
                       border: InputBorder.none,
@@ -129,7 +131,7 @@ class _RequestUrlBarState extends State<RequestUrlBar> {
                       focusedBorder: InputBorder.none,
                       errorBorder: InputBorder.none,
                       filled: false,
-                      contentPadding: EdgeInsets.symmetric(
+                      contentPadding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 14,
                       ),
@@ -143,17 +145,17 @@ class _RequestUrlBarState extends State<RequestUrlBar> {
             const SizedBox(height: 6),
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.error_outline_rounded,
                   size: 14,
-                  color: AppColors.error,
+                  color: colors.error,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     widget.urlError!,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.error,
+                          color: colors.error,
                         ),
                   ),
                 ),

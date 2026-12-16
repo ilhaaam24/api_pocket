@@ -3,8 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/utils/validators.dart';
+import '../../../collections/data/collections_repository.dart';
+import '../../../environments/data/environments_repository.dart';
+import '../../../history/data/history_repository.dart';
 import '../../../response_viewer/domain/entities/api_response.dart';
 import '../../../response_viewer/presentation/response_controller.dart';
+import '../../../settings/data/settings_repository.dart';
 import '../../domain/entities/api_request.dart';
 import '../../domain/entities/auth_config.dart';
 import '../../domain/entities/http_method.dart';
@@ -293,9 +297,44 @@ class RequestBuilderController extends Notifier<RequestBuilderState> {
     return urlError ?? headerError ?? jsonError;
   }
 
+  Future<int?> persistRequest({
+    required String name,
+    required String collectionName,
+  }) async {
+    saveRequestMeta(name: name, collectionName: collectionName);
+    try {
+      final collectionsRepo = ref.read(collectionsRepositoryProvider);
+      final existing = await collectionsRepo.getCollections();
+      final trimmedCol = collectionName.trim();
+      final match = existing
+          .where((c) => c.name.toLowerCase() == trimmedCol.toLowerCase())
+          .firstOrNull;
+      final collectionId = match?.id ??
+          await collectionsRepo.createCollection(name: trimmedCol);
+
+      final savedId = await collectionsRepo.saveRequest(
+        state.request.copyWith(name: name.trim(), collectionId: collectionId),
+        collectionId: collectionId,
+      );
+
+      state = state.copyWith(
+        request: state.request.copyWith(
+          id: savedId,
+          collectionId: collectionId,
+          name: name.trim(),
+        ),
+        savedCollectionName: trimmedCol,
+      );
+      return savedId;
+    } catch (_) {
+      // Keep in-memory state updated even when database plugin is absent in widget tests.
+      return null;
+    }
+  }
+
   Future<ApiResponse?> sendRequest({
-    Map<String, String> environmentVariables = const {},
-    bool allowLocalNetworkHttp = true,
+    Map<String, String>? environmentVariables,
+    bool? allowLocalNetworkHttp,
   }) async {
     final validationError = validateForSend();
     if (validationError != null) {
@@ -309,15 +348,44 @@ class RequestBuilderController extends Notifier<RequestBuilderState> {
     state = state.copyWith(isSending: true);
 
     try {
+      final settings = ref.read(appSettingsProvider);
+      final effectiveAllowLocal =
+          allowLocalNetworkHttp ?? settings.allowLocalNetworkHttp;
+
+      Map<String, String> activeVars = environmentVariables ?? const {};
+      if (environmentVariables == null) {
+        try {
+          activeVars = await ref
+              .read(environmentsRepositoryProvider)
+              .getActiveVariablesMap();
+        } catch (_) {
+          activeVars = const {};
+        }
+      }
+
+      final requestWithTimeout = state.request.copyWith(
+        timeout: settings.requestTimeout,
+      );
+
       final useCase = ref.read(sendRequestUseCaseProvider);
       final response = await useCase(
-        request: state.request,
-        environmentVariables: environmentVariables,
+        request: requestWithTimeout,
+        environmentVariables: activeVars,
         cancelToken: cancelToken,
-        allowLocalNetworkHttp: allowLocalNetworkHttp,
+        allowLocalNetworkHttp: effectiveAllowLocal,
       );
 
       ref.read(latestResponseProvider.notifier).setResponse(response);
+
+      try {
+        await ref.read(historyRepositoryProvider).recordExecution(
+              request: requestWithTimeout,
+              response: response,
+            );
+      } catch (_) {
+        // Do not fail response display if history write is unavailable.
+      }
+
       return response;
     } finally {
       if (identical(_activeCancelToken, cancelToken)) {
@@ -329,6 +397,18 @@ class RequestBuilderController extends Notifier<RequestBuilderState> {
 
   void cancelRequest() {
     _activeCancelToken?.cancel('Cancelled by user');
+  }
+
+  void loadRequest(ApiRequest request, {String? collectionName}) {
+    state = state.copyWith(
+      request: request,
+      savedCollectionName: collectionName,
+      urlError: null,
+      headerError: null,
+      jsonError: null,
+      urlSyncVersion: state.urlSyncVersion + 1,
+      bodySyncVersion: state.bodySyncVersion + 1,
+    );
   }
 
   void loadQuickSample() {

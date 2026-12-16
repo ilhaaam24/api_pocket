@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../collections/data/collections_repository.dart';
 import '../controllers/request_builder_controller.dart';
 import '../widgets/auth_editor_tab.dart';
 import '../widgets/body_editor_tab.dart';
@@ -56,11 +57,26 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen>
 
   Future<void> _openSaveDialog() async {
     final state = ref.read(requestBuilderControllerProvider);
+    var collectionNames = state.availableCollections;
+    try {
+      final persisted =
+          await ref.read(collectionsRepositoryProvider).getCollections();
+      if (persisted.isNotEmpty) {
+        collectionNames = persisted.map((c) => c.name).toList();
+      }
+    } catch (_) {
+      // Fallback to in-memory collection names in isolated widget tests.
+    }
+
+    if (!mounted) {
+      return;
+    }
+
     final result = await showDialog<SaveRequestResult>(
       context: context,
       builder: (context) => SaveRequestDialog(
         initialName: state.request.name,
-        collections: state.availableCollections,
+        collections: collectionNames,
         initialCollection: state.savedCollectionName,
       ),
     );
@@ -69,10 +85,14 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen>
       return;
     }
 
-    ref.read(requestBuilderControllerProvider.notifier).saveRequestMeta(
+    await ref.read(requestBuilderControllerProvider.notifier).persistRequest(
           name: result.name,
           collectionName: result.collectionName,
         );
+
+    if (!mounted) {
+      return;
+    }
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -104,6 +124,7 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final state = ref.watch(requestBuilderControllerProvider);
     final controller = ref.read(requestBuilderControllerProvider.notifier);
     final title = state.request.name.trim().isEmpty
@@ -125,7 +146,7 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen>
                 state.savedCollectionName!,
                 style: AppTypography.monoSmall.copyWith(
                   fontSize: 11,
-                  color: AppColors.textMuted,
+                  color: colors.textMuted,
                 ),
               ),
           ],
@@ -156,6 +177,7 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen>
           ),
           TabBar(
             controller: _tabController,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 6),
             tabs: [
               _TabLabel(
                 label: 'Params',
@@ -230,48 +252,46 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen>
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            border: Border(
-              top: BorderSide(color: AppColors.border),
-            ),
-          ),
+          color: colors.background,
           child: Row(
             children: [
-              if (state.isSending)
+              if (state.isSending) ...[
                 OutlinedButton.icon(
                   key: const Key('cancel_request_button'),
                   onPressed: controller.cancelRequest,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.error,
-                    side: const BorderSide(color: AppColors.error),
+                    backgroundColor: colors.error.withValues(alpha: 0.12),
+                    foregroundColor: colors.error,
+                    side: BorderSide.none,
                   ),
                   icon: const Icon(Icons.close_rounded, size: 18),
-                  label: const Text('Cancel'),
-                )
-              else
-                OutlinedButton.icon(
-                  key: const Key('bottom_save_request_button'),
-                  onPressed: _openSaveDialog,
-                  icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                  label: const Text('Save'),
+                  label: const Text(
+                    'Cancel',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              const SizedBox(width: 12),
+                const SizedBox(width: 12),
+              ],
               Expanded(
                 child: FilledButton.icon(
                   key: const Key('send_request_button'),
                   onPressed: state.isSending ? null : _onSendPressed,
                   icon: state.isSending
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: AppColors.onPrimary,
+                            color: colors.onPrimary,
                           ),
                         )
                       : const Icon(Icons.send_rounded, size: 18),
-                  label: Text(state.isSending ? 'Sending...' : 'Send Request'),
+                  label: Text(
+                    state.isSending ? 'Sending...' : 'Send Request',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             ],
@@ -297,24 +317,32 @@ class _TabLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
+
     return Tab(
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
           if (count > 0) ...[
             const SizedBox(width: 5),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
               decoration: BoxDecoration(
-                color: AppColors.primaryContainer,
+                color: colors.primaryContainer,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 '$count',
                 style: AppTypography.monoSmall.copyWith(
                   fontSize: 10,
-                  color: AppColors.primary,
+                  color: colors.primary,
                 ),
               ),
             ),
@@ -323,8 +351,8 @@ class _TabLabel extends StatelessWidget {
             Container(
               width: 7,
               height: 7,
-              decoration: const BoxDecoration(
-                color: AppColors.error,
+              decoration: BoxDecoration(
+                color: colors.error,
                 shape: BoxShape.circle,
               ),
             ),
@@ -333,8 +361,8 @@ class _TabLabel extends StatelessWidget {
             Container(
               width: 7,
               height: 7,
-              decoration: const BoxDecoration(
-                color: AppColors.success,
+              decoration: BoxDecoration(
+                color: colors.success,
                 shape: BoxShape.circle,
               ),
             ),

@@ -38,6 +38,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -52,15 +53,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   width: 68,
                   height: 68,
                   decoration: BoxDecoration(
-                    color: AppColors.primaryContainer,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.4),
-                    ),
+                    color: colors.primaryContainer,
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.terminal_rounded,
-                    color: AppColors.primary,
+                    color: colors.primary,
                     size: 34,
                   ),
                 ),
@@ -73,7 +71,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 Text(
                   AppConstants.appTagline,
                   style: AppTypography.monoSmall.copyWith(
-                    color: AppColors.textMuted,
+                    color: colors.textMuted,
                   ),
                   textAlign: TextAlign.center,
                 ),

@@ -18,6 +18,7 @@ class FeaturePlaceholderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -41,12 +42,12 @@ class FeaturePlaceholderScreen extends StatelessWidget {
                         width: 52,
                         height: 52,
                         decoration: BoxDecoration(
-                          color: AppColors.primaryContainer,
-                          borderRadius: BorderRadius.circular(14),
+                          color: colors.primaryContainer,
+                          borderRadius: BorderRadius.circular(16),
                         ),
                         child: Icon(
                           icon,
-                          color: AppColors.primary,
+                          color: colors.primary,
                           size: 26,
                         ),
                       ),
@@ -60,7 +61,7 @@ class FeaturePlaceholderScreen extends StatelessWidget {
                       Text(
                         subtitle,
                         style: textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                         textAlign: TextAlign.center,
                       ),

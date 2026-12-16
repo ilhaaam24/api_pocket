@@ -1,4 +1,6 @@
 import 'package:api_pocket/app.dart';
+import 'package:api_pocket/features/collections/data/collections_repository.dart';
+import 'package:api_pocket/features/history/data/history_repository.dart';
 import 'package:api_pocket/features/home/presentation/onboarding_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -28,6 +30,10 @@ void main() {
       ProviderScope(
         overrides: [
           onboardingRepositoryProvider.overrideWithValue(fakeRepo),
+          totalSavedRequestsCountProvider.overrideWith((_) => Stream.value(0)),
+          totalHistoryCountProvider.overrideWith((_) => Stream.value(0)),
+          latestHistoryEntryProvider.overrideWith((_) => Stream.value(null)),
+          collectionsStreamProvider.overrideWith((_) => Stream.value(const [])),
         ],
         child: const ApiPocketApp(),
       ),

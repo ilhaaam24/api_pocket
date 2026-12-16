@@ -63,18 +63,15 @@ class _AuthEditorTabState extends State<AuthEditorTab> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
       children: [
         Text(
-          'AUTH TYPE',
-          style: AppTypography.monoSmall.copyWith(
-            color: AppColors.textMuted,
-            fontSize: 11,
-            letterSpacing: 1,
-          ),
+          'Authentication',
+          style: textTheme.titleSmall?.copyWith(color: colors.textMuted),
         ),
         const SizedBox(height: 10),
         Wrap(
@@ -84,15 +81,14 @@ class _AuthEditorTabState extends State<AuthEditorTab> {
             final selected = widget.auth.type == type;
             return ChoiceChip(
               selected: selected,
-              selectedColor: AppColors.primaryContainer,
-              backgroundColor: AppColors.surface,
-              side: BorderSide(
-                color: selected ? AppColors.primary : AppColors.border,
-              ),
+              selectedColor: colors.primaryContainer,
+              backgroundColor: colors.surface,
+              side: BorderSide.none,
+              showCheckmark: false,
               label: Text(
                 type.label,
                 style: TextStyle(
-                  color: selected ? AppColors.primary : AppColors.textPrimary,
+                  color: selected ? colors.primary : colors.textPrimary,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
@@ -108,7 +104,7 @@ class _AuthEditorTabState extends State<AuthEditorTab> {
               child: Text(
                 'This request does not attach an Authorization header.',
                 style: textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textMuted,
+                  color: colors.textMuted,
                 ),
               ),
             ),
@@ -125,6 +121,7 @@ class _AuthEditorTabState extends State<AuthEditorTab> {
             style: AppTypography.monoMedium,
             onChanged: widget.onBearerTokenChanged,
             decoration: InputDecoration(
+              fillColor: colors.surface,
               hintText: 'Paste token or {{api_token}}',
               suffixIcon: IconButton(
                 key: const Key('toggle_bearer_visibility'),
@@ -136,7 +133,7 @@ class _AuthEditorTabState extends State<AuthEditorTab> {
                   _obscureBearer
                       ? Icons.visibility_outlined
                       : Icons.visibility_off_outlined,
-                  color: AppColors.textMuted,
+                  color: colors.textMuted,
                 ),
               ),
             ),
@@ -152,7 +149,8 @@ class _AuthEditorTabState extends State<AuthEditorTab> {
             enableSuggestions: false,
             style: AppTypography.monoMedium,
             onChanged: widget.onBasicUsernameChanged,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
+              fillColor: colors.surface,
               hintText: 'Username',
             ),
           ),
@@ -168,6 +166,7 @@ class _AuthEditorTabState extends State<AuthEditorTab> {
             style: AppTypography.monoMedium,
             onChanged: widget.onBasicPasswordChanged,
             decoration: InputDecoration(
+              fillColor: colors.surface,
               hintText: 'Password',
               suffixIcon: IconButton(
                 key: const Key('toggle_password_visibility'),
@@ -179,7 +178,7 @@ class _AuthEditorTabState extends State<AuthEditorTab> {
                   _obscurePassword
                       ? Icons.visibility_outlined
                       : Icons.visibility_off_outlined,
-                  color: AppColors.textMuted,
+                  color: colors.textMuted,
                 ),
               ),
             ),
@@ -188,19 +187,18 @@ class _AuthEditorTabState extends State<AuthEditorTab> {
         if (widget.auth.type != AuthType.none) ...[
           const SizedBox(height: 16),
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border),
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.shield_outlined,
                   size: 18,
-                  color: AppColors.success,
+                  color: colors.success,
                 ),
                 const SizedBox(width: 10),
                 Expanded(

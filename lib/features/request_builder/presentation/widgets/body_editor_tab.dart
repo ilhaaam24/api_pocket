@@ -54,108 +54,137 @@ class _BodyEditorTabState extends State<BodyEditorTab> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final hasBody = widget.body.trim().isNotEmpty;
     final hasError = widget.jsonError != null;
 
     final statusColor = !hasBody
-        ? AppColors.textMuted
+        ? colors.textMuted
         : hasError
-            ? AppColors.error
-            : AppColors.success;
+            ? colors.error
+            : colors.success;
     final statusLabel = !hasBody
         ? 'Empty'
         : hasError
             ? 'Invalid JSON'
             : 'Valid JSON';
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compactHeight = constraints.maxHeight < 220;
+
+        final editorField = TextField(
+          key: const Key('json_body_input'),
+          controller: _controller,
+          onChanged: widget.onBodyChanged,
+          maxLines: compactHeight ? 6 : null,
+          minLines: compactHeight ? 4 : null,
+          expands: !compactHeight,
+          textAlignVertical: TextAlignVertical.top,
+          keyboardType: TextInputType.multiline,
+          autocorrect: false,
+          enableSuggestions: false,
+          style: AppTypography.monoMedium,
+          decoration: InputDecoration(
+            fillColor: colors.surface,
+            hintText:
+                '{\n  "name": "Ilham",\n  "email": "ilham@example.com"\n}',
+            hintStyle: TextStyle(
+              fontFamily: AppTypography.monoFontFamily,
+              color: colors.textMuted,
+              fontSize: 13,
+            ),
+            alignLabelWithHint: true,
+          ),
+        );
+
+        final toolbar = Row(
+          children: [
+            Flexible(
+              child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.14),
+                  color: statusColor.withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   statusLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.monoSmall.copyWith(
                     fontSize: 11,
                     color: statusColor,
                   ),
                 ),
               ),
-              const Spacer(),
-              TextButton.icon(
-                onPressed: hasBody ? widget.onFormatJson : null,
-                icon: const Icon(Icons.auto_fix_high_rounded, size: 16),
-                label: const Text('Format JSON'),
+            ),
+            const Spacer(),
+            TextButton.icon(
+              onPressed: hasBody ? widget.onFormatJson : null,
+              icon: const Icon(Icons.auto_fix_high_rounded, size: 16),
+              label: const Text('Format JSON'),
+            ),
+            if (hasBody)
+              IconButton(
+                tooltip: 'Clear body',
+                onPressed: widget.onClearBody,
+                icon: Icon(
+                  Icons.clear_rounded,
+                  size: 18,
+                  color: colors.textMuted,
+                ),
               ),
-              if (hasBody)
-                IconButton(
-                  tooltip: 'Clear body',
-                  onPressed: widget.onClearBody,
-                  icon: const Icon(
-                    Icons.clear_rounded,
-                    size: 18,
-                    color: AppColors.textMuted,
+          ],
+        );
+
+        final errorBox = hasError
+            ? Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: colors.error.withValues(alpha: 0.11),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    widget.jsonError!,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: colors.error,
+                        ),
                   ),
                 ),
+              )
+            : null;
+
+        if (compactHeight) {
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+            children: [
+              toolbar,
+              ?errorBox,
+              const SizedBox(height: 10),
+              editorField,
+            ],
+          );
+        }
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              toolbar,
+              ?errorBox,
+              const SizedBox(height: 10),
+              Expanded(child: editorField),
             ],
           ),
-          if (hasError) ...[
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.error.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: AppColors.error.withValues(alpha: 0.4),
-                ),
-              ),
-              child: Text(
-                widget.jsonError!,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.error,
-                    ),
-              ),
-            ),
-          ],
-          const SizedBox(height: 10),
-          Expanded(
-            child: TextField(
-              key: const Key('json_body_input'),
-              controller: _controller,
-              onChanged: widget.onBodyChanged,
-              maxLines: null,
-              expands: true,
-              textAlignVertical: TextAlignVertical.top,
-              keyboardType: TextInputType.multiline,
-              autocorrect: false,
-              enableSuggestions: false,
-              style: AppTypography.monoMedium,
-              decoration: const InputDecoration(
-                hintText: '{\n  "name": "Ilham",\n  "email": "ilham@example.com"\n}',
-                hintStyle: TextStyle(
-                  fontFamily: AppTypography.monoFontFamily,
-                  color: AppColors.textMuted,
-                  fontSize: 13,
-                ),
-                alignLabelWithHint: true,
-              ),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

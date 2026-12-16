@@ -77,14 +77,10 @@ class _SaveRequestDialogState extends State<SaveRequestDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
     return AlertDialog(
-      backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.border),
-      ),
       title: const Text('Save Request'),
       content: SingleChildScrollView(
         child: Column(
@@ -130,7 +126,7 @@ class _SaveRequestDialogState extends State<SaveRequestDialog> {
             else
               DropdownButtonFormField<String>(
                 initialValue: _selectedCollection,
-                dropdownColor: AppColors.surfaceElevated,
+                dropdownColor: colors.surface,
                 items: widget.collections.map((name) {
                   return DropdownMenuItem<String>(
                     value: name,
@@ -145,7 +141,7 @@ class _SaveRequestDialogState extends State<SaveRequestDialog> {
               const SizedBox(height: 10),
               Text(
                 _errorText!,
-                style: textTheme.bodySmall?.copyWith(color: AppColors.error),
+                style: textTheme.bodySmall?.copyWith(color: colors.error),
               ),
             ],
           ],

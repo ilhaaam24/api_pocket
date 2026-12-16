@@ -6,83 +6,83 @@ abstract final class AppTypography {
   static const String uiFontFamily = 'Inter';
   static const String monoFontFamily = 'JetBrainsMono';
 
-  static TextTheme get textTheme => const TextTheme(
+  static TextTheme textThemeFor(AppPalette palette) => TextTheme(
         displaySmall: TextStyle(
           fontFamily: uiFontFamily,
           fontSize: 28,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.5,
-          color: AppColors.textPrimary,
+          color: palette.textPrimary,
         ),
         headlineMedium: TextStyle(
           fontFamily: uiFontFamily,
           fontSize: 24,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.3,
-          color: AppColors.textPrimary,
+          color: palette.textPrimary,
         ),
         headlineSmall: TextStyle(
           fontFamily: uiFontFamily,
           fontSize: 20,
           fontWeight: FontWeight.w600,
           letterSpacing: -0.2,
-          color: AppColors.textPrimary,
+          color: palette.textPrimary,
         ),
         titleLarge: TextStyle(
           fontFamily: uiFontFamily,
           fontSize: 18,
           fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
+          color: palette.textPrimary,
         ),
         titleMedium: TextStyle(
           fontFamily: uiFontFamily,
           fontSize: 16,
           fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
+          color: palette.textPrimary,
         ),
         titleSmall: TextStyle(
           fontFamily: uiFontFamily,
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
+          color: palette.textPrimary,
         ),
         bodyLarge: TextStyle(
           fontFamily: uiFontFamily,
           fontSize: 16,
           fontWeight: FontWeight.w400,
-          color: AppColors.textPrimary,
+          color: palette.textPrimary,
         ),
         bodyMedium: TextStyle(
           fontFamily: uiFontFamily,
           fontSize: 14,
           fontWeight: FontWeight.w400,
-          color: AppColors.textPrimary,
+          color: palette.textPrimary,
         ),
         bodySmall: TextStyle(
           fontFamily: uiFontFamily,
           fontSize: 12,
           fontWeight: FontWeight.w400,
-          color: AppColors.textMuted,
+          color: palette.textMuted,
         ),
         labelLarge: TextStyle(
           fontFamily: uiFontFamily,
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
+          color: palette.textPrimary,
         ),
         labelMedium: TextStyle(
           fontFamily: uiFontFamily,
           fontSize: 12,
           fontWeight: FontWeight.w500,
           letterSpacing: 0.4,
-          color: AppColors.textMuted,
+          color: palette.textMuted,
         ),
         labelSmall: TextStyle(
           fontFamily: uiFontFamily,
           fontSize: 11,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.8,
-          color: AppColors.textMuted,
+          color: palette.textMuted,
         ),
       );
 
@@ -91,7 +91,7 @@ abstract final class AppTypography {
     fontSize: 14,
     fontWeight: FontWeight.w500,
     height: 1.5,
-    color: AppColors.textPrimary,
+    fontFeatures: [FontFeature.tabularFigures()],
   );
 
   static const TextStyle monoMedium = TextStyle(
@@ -99,7 +99,7 @@ abstract final class AppTypography {
     fontSize: 13,
     fontWeight: FontWeight.w400,
     height: 1.5,
-    color: AppColors.textPrimary,
+    fontFeatures: [FontFeature.tabularFigures()],
   );
 
   static const TextStyle monoSmall = TextStyle(
@@ -107,6 +107,6 @@ abstract final class AppTypography {
     fontSize: 12,
     fontWeight: FontWeight.w500,
     height: 1.4,
-    color: AppColors.textPrimary,
+    fontFeatures: [FontFeature.tabularFigures()],
   );
 }

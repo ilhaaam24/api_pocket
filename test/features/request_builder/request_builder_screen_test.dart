@@ -1,11 +1,16 @@
+import 'package:api_pocket/core/database/app_database.dart';
 import 'package:api_pocket/core/theme/app_theme.dart';
 import 'package:api_pocket/features/request_builder/presentation/screens/request_builder_screen.dart';
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _buildTestApp() {
+Widget _buildTestApp(AppDatabase db) {
   return ProviderScope(
+    overrides: [
+      appDatabaseProvider.overrideWithValue(db),
+    ],
     child: MaterialApp(
       theme: AppTheme.dark,
       home: const RequestBuilderScreen(),
@@ -16,7 +21,10 @@ Widget _buildTestApp() {
 void main() {
   testWidgets('RequestBuilderScreen tabs, validation, presets, and save flow',
       (tester) async {
-    await tester.pumpWidget(_buildTestApp());
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await tester.pumpWidget(_buildTestApp(db));
 
     // Empty URL validation on Send
     await tester.tap(find.byKey(const Key('send_request_button')));
@@ -91,5 +99,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Create User'), findsOneWidget);
+  });
+
+  testWidgets('RequestBuilderScreen has no pixel overflow on narrow screen with keyboard open',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      tester.view.resetViewInsets();
+    });
+
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await tester.pumpWidget(_buildTestApp(db));
+    await tester.pumpAndSettle();
+
+    // Populate URL with query params so Params badge renders
+    await tester.enterText(
+      find.byKey(const Key('request_url_input')),
+      'https://api.example.com/users?a=1&b=2',
+    );
+    await tester.pumpAndSettle();
+
+    // Switch through Headers, Body (with invalid JSON error), and Auth
+    await tester.tap(find.text('Headers'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Content-Type: JSON'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Body'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('json_body_input')), '{"x":');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Auth'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bearer Token'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
   });
 }

@@ -53,6 +53,7 @@ class KeyValueEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
     return ListView(
@@ -60,12 +61,8 @@ class KeyValueEditor extends StatelessWidget {
       children: [
         if (presets.isNotEmpty && onPresetTap != null) ...[
           Text(
-            'QUICK PRESETS',
-            style: AppTypography.monoSmall.copyWith(
-              color: AppColors.textMuted,
-              fontSize: 11,
-              letterSpacing: 1,
-            ),
+            'Presets',
+            style: textTheme.titleSmall?.copyWith(color: colors.textMuted),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -73,13 +70,13 @@ class KeyValueEditor extends StatelessWidget {
             runSpacing: 8,
             children: presets.map((preset) {
               return ActionChip(
-                backgroundColor: AppColors.surface,
-                side: const BorderSide(color: AppColors.border),
+                backgroundColor: colors.surface,
+                side: BorderSide.none,
                 label: Text(
                   preset.label,
                   style: AppTypography.monoSmall.copyWith(
                     fontSize: 11,
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
                 onPressed: () => onPresetTap!(preset.key, preset.value),
@@ -93,25 +90,22 @@ class KeyValueEditor extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: AppColors.error.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: AppColors.error.withValues(alpha: 0.4),
-              ),
+              color: colors.error.withValues(alpha: 0.11),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.error_outline_rounded,
                   size: 16,
-                  color: AppColors.error,
+                  color: colors.error,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     errorText!,
                     style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.error,
+                      color: colors.error,
                     ),
                   ),
                 ),
@@ -145,8 +139,7 @@ class KeyValueEditor extends StatelessWidget {
                 item: item,
                 keyHint: keyHint,
                 valueHint: valueHint,
-                onChanged: (
-                    {String? key, String? value, bool? enabled}) {
+                onChanged: ({String? key, String? value, bool? enabled}) {
                   onUpdate(
                     item.id,
                     key: key,
@@ -226,6 +219,7 @@ class _KeyValueRowState extends State<_KeyValueRow> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final mutedOpacity = widget.item.enabled ? 1.0 : 0.55;
 
     return Card(
@@ -235,8 +229,8 @@ class _KeyValueRowState extends State<_KeyValueRow> {
           children: [
             Checkbox(
               value: widget.item.enabled,
-              activeColor: AppColors.primary,
-              checkColor: AppColors.onPrimary,
+              activeColor: colors.primary,
+              checkColor: colors.onPrimary,
               visualDensity: VisualDensity.compact,
               onChanged: (value) {
                 widget.onChanged(enabled: value ?? true);
@@ -255,7 +249,7 @@ class _KeyValueRowState extends State<_KeyValueRow> {
                       decoration: InputDecoration(
                         hintText: widget.keyHint,
                         isDense: true,
-                        fillColor: AppColors.background,
+                        fillColor: colors.surfaceElevated,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 10,
@@ -271,7 +265,7 @@ class _KeyValueRowState extends State<_KeyValueRow> {
                       decoration: InputDecoration(
                         hintText: widget.valueHint,
                         isDense: true,
-                        fillColor: AppColors.background,
+                        fillColor: colors.surfaceElevated,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 10,
@@ -285,10 +279,10 @@ class _KeyValueRowState extends State<_KeyValueRow> {
             IconButton(
               tooltip: 'Remove',
               onPressed: widget.onRemove,
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete_outline_rounded,
                 size: 20,
-                color: AppColors.textMuted,
+                color: colors.textMuted,
               ),
             ),
           ],

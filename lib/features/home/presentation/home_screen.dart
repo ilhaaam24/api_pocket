@@ -7,7 +7,10 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/http_method_badge.dart';
+import '../../collections/data/collections_repository.dart';
+import '../../history/data/history_repository.dart';
 import '../../request_builder/presentation/controllers/request_builder_controller.dart';
+import '../../settings/data/settings_repository.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -25,23 +28,28 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.palette;
     final textTheme = Theme.of(context).textTheme;
+    final brightness = Theme.of(context).brightness;
+    final savedCount = ref.watch(totalSavedRequestsCountProvider).value ?? 0;
+    final sentCount = ref.watch(totalHistoryCountProvider).value ?? 0;
+    final latestHistory = ref.watch(latestHistoryEntryProvider).value;
 
     return Scaffold(
       appBar: AppBar(
         title: Row(
           children: [
             Container(
-              width: 30,
-              height: 30,
+              width: 28,
+              height: 28,
               decoration: BoxDecoration(
-                color: AppColors.primaryContainer,
+                color: colors.primaryContainer,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.terminal_rounded,
-                size: 18,
-                color: AppColors.primary,
+                size: 16,
+                color: colors.primary,
               ),
             ),
             const SizedBox(width: 10),
@@ -50,68 +58,39 @@ class HomeScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            tooltip: 'Environments',
-            onPressed: () => context.push(AppRoutes.environments),
-            icon: const Icon(Icons.layers_outlined),
+            key: const Key('home_theme_toggle_button'),
+            tooltip: brightness == Brightness.dark
+                ? 'Switch to Light theme'
+                : 'Switch to Dark theme',
+            onPressed: () => ref
+                .read(appSettingsProvider.notifier)
+                .toggleLightDark(brightness),
+            icon: Icon(
+              brightness == Brightness.dark
+                  ? Icons.light_mode_outlined
+                  : Icons.dark_mode_outlined,
+              size: 21,
+            ),
           ),
           const SizedBox(width: 4),
         ],
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
-            Text(
-              'WORKSPACE',
-              style: AppTypography.monoSmall.copyWith(
-                color: AppColors.primary,
-                letterSpacing: 1.2,
-              ),
-            ),
-            const SizedBox(height: 8),
             Text(
               _greetingText(),
               style: textTheme.headlineMedium,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Text(
               'Your API workspace is ready.',
               style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.textMuted,
+                color: colors.textMuted,
               ),
             ),
             const SizedBox(height: 20),
-            const Row(
-              children: [
-                Expanded(
-                  child: _MetricCard(
-                    value: '0',
-                    label: 'Saved requests',
-                    icon: Icons.bookmark_border_rounded,
-                    accent: AppColors.primary,
-                  ),
-                ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: _MetricCard(
-                    value: '0',
-                    label: 'Requests sent',
-                    icon: Icons.send_rounded,
-                    accent: AppColors.success,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            _QuickRequestCard(
-              onTap: () {
-                ref
-                    .read(requestBuilderControllerProvider.notifier)
-                    .loadQuickSample();
-                context.push(AppRoutes.requestBuilder);
-              },
-            ),
-            const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -119,39 +98,142 @@ class HomeScreen extends ConsumerWidget {
                   ref.read(requestBuilderControllerProvider.notifier).reset();
                   context.push(AppRoutes.requestBuilder);
                 },
-                icon: const Icon(Icons.add_rounded),
+                icon: const Icon(Icons.add_rounded, size: 20),
                 label: const Text('New Request'),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
+            // Unified quiet metrics bar (no twin hero-metric cards)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _InlineStat(
+                      value: '$savedCount',
+                      label: 'Saved requests',
+                      accent: colors.primary,
+                    ),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 28,
+                    color: colors.divider,
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 16),
+                      child: _InlineStat(
+                        value: '$sentCount',
+                        label: 'Requests sent',
+                        accent: colors.success,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 28),
             Text(
-              'QUICK ACCESS',
-              style: AppTypography.monoSmall.copyWith(
-                color: AppColors.textMuted,
-                letterSpacing: 1.1,
+              latestHistory != null ? 'Recent request' : 'Quick start',
+              style: textTheme.titleSmall?.copyWith(
+                color: colors.textMuted,
               ),
             ),
             const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: _QuickAccessTile(
-                    icon: Icons.layers_outlined,
-                    title: 'Environments',
-                    subtitle: 'Manage variables',
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  final controller =
+                      ref.read(requestBuilderControllerProvider.notifier);
+                  if (latestHistory != null) {
+                    controller.loadRequest(latestHistory.toApiRequest());
+                  } else {
+                    controller.loadQuickSample();
+                  }
+                  context.push(AppRoutes.requestBuilder);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    children: [
+                      HttpMethodBadge(
+                        method: latestHistory?.method ?? 'GET',
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          latestHistory?.url ??
+                              'https://jsonplaceholder.typicode.com/users',
+                          style: AppTypography.monoMedium.copyWith(
+                            color: colors.textPrimary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: colors.textMuted,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 28),
+            Text(
+              'Workspace tools',
+              style: textTheme.titleSmall?.copyWith(
+                color: colors.textMuted,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: Icon(
+                      Icons.layers_outlined,
+                      size: 20,
+                      color: colors.primary,
+                    ),
+                    title: const Text('Environments'),
+                    subtitle: const Text('Variables and secret tokens'),
+                    trailing: Icon(
+                      Icons.chevron_right_rounded,
+                      color: colors.textMuted,
+                    ),
                     onTap: () => context.push(AppRoutes.environments),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _QuickAccessTile(
-                    icon: Icons.import_export_rounded,
-                    title: 'Import / Export',
-                    subtitle: 'Backup JSON',
+                  const Divider(indent: 52),
+                  ListTile(
+                    leading: Icon(
+                      Icons.import_export_rounded,
+                      size: 20,
+                      color: colors.success,
+                    ),
+                    title: const Text('Import / Export'),
+                    subtitle: const Text('Portable JSON backups'),
+                    trailing: Icon(
+                      Icons.chevron_right_rounded,
+                      color: colors.textMuted,
+                    ),
                     onTap: () => context.push(AppRoutes.importExport),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -160,169 +242,41 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({
+class _InlineStat extends StatelessWidget {
+  const _InlineStat({
     required this.value,
     required this.label,
-    required this.icon,
     required this.accent,
   });
 
   final String value;
   final String label;
-  final IconData icon;
   final Color accent;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 18, color: accent),
-            const SizedBox(height: 14),
-            Text(
-              value,
-              style: textTheme.displaySmall?.copyWith(
-                fontFamily: AppTypography.monoFontFamily,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: textTheme.bodySmall,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickRequestCard extends StatelessWidget {
-  const _QuickRequestCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Quick request',
-                    style: textTheme.titleSmall,
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.success.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      'Ready',
-                      style: AppTypography.monoSmall.copyWith(
-                        fontSize: 11,
-                        color: AppColors.success,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Row(
-                  children: [
-                    const HttpMethodBadge(method: 'GET'),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'https://jsonplaceholder.typicode.com/users',
-                        style: AppTypography.monoMedium.copyWith(
-                          color: AppColors.textMuted,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 14,
-                      color: AppColors.textMuted,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+    return Row(
+      children: [
+        Text(
+          value,
+          style: textTheme.headlineSmall?.copyWith(
+            fontFamily: AppTypography.monoFontFamily,
+            fontFeatures: const [FontFeature.tabularFigures()],
+            color: accent,
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _QuickAccessTile extends StatelessWidget {
-  const _QuickAccessTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, size: 20, color: AppColors.primary),
-              const SizedBox(height: 10),
-              Text(title, style: textTheme.titleSmall),
-              const SizedBox(height: 2),
-              Text(subtitle, style: textTheme.bodySmall),
-            ],
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            label,
+            style: textTheme.bodySmall,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
-      ),
+      ],
     );
   }
 }
