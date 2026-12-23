@@ -6,6 +6,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../shared/widgets/app_svg_icon.dart';
 import '../../history/data/history_repository.dart';
 import '../data/settings_repository.dart';
 
@@ -149,8 +150,9 @@ class SettingsScreen extends ConsumerWidget {
         title: const Text('Settings'),
       ),
       body: SafeArea(
+        bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 112),
           children: [
             Text(
               'Appearance',
@@ -262,8 +264,9 @@ class SettingsScreen extends ConsumerWidget {
               child: Column(
                 children: [
                   ListTile(
-                    leading: Icon(
-                      Icons.layers_outlined,
+                    leading: AppSvgIcon(
+                      AppSvgAssets.environments,
+                      size: 20,
                       color: colors.primary,
                     ),
                     title: const Text('Environments'),
@@ -273,25 +276,15 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const Divider(),
                   ListTile(
-                    leading: Icon(
-                      Icons.import_export_rounded,
+                    leading: AppSvgIcon(
+                      AppSvgAssets.importExport,
+                      size: 20,
                       color: colors.success,
                     ),
                     title: const Text('Import / Export'),
                     subtitle: const Text('Backup or restore JSON collections'),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => context.push(AppRoutes.importExport),
-                  ),
-                  const Divider(),
-                  ListTile(
-                    leading: Icon(
-                      Icons.workspace_premium_outlined,
-                      color: colors.warning,
-                    ),
-                    title: const Text('API Pocket Pro'),
-                    subtitle: const Text('Compare Free and Pro workspace limits'),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => context.push(AppRoutes.proUpgrade),
                   ),
                 ],
               ),
@@ -330,8 +323,9 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const Divider(),
                   ListTile(
-                    leading: Icon(
-                      Icons.privacy_tip_outlined,
+                    leading: AppSvgIcon(
+                      AppSvgAssets.shield,
+                      size: 20,
                       color: colors.success,
                     ),
                     title: const Text('Privacy Policy'),

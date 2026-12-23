@@ -53,7 +53,7 @@ void main() {
   group('RequestValidators JSON helpers', () {
     test('validates empty and valid JSON strings', () {
       expect(RequestValidators.validateJson(''), isNull);
-      expect(RequestValidators.validateJson('{"name":"Ilham"}'), isNull);
+      expect(RequestValidators.validateJson('{"name":"Alex"}'), isNull);
       expect(RequestValidators.validateJson('[1, 2, 3]'), isNull);
     });
 

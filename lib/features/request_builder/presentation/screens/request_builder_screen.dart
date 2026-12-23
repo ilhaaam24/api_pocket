@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../shared/widgets/app_svg_icon.dart';
 import '../../../collections/data/collections_repository.dart';
 import '../controllers/request_builder_controller.dart';
 import '../widgets/auth_editor_tab.dart';
@@ -161,7 +162,11 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen>
             key: const Key('appbar_save_request_button'),
             tooltip: 'Save request',
             onPressed: _openSaveDialog,
-            icon: const Icon(Icons.bookmark_border_rounded),
+            icon: AppSvgIcon(
+              AppSvgAssets.save,
+              size: 20,
+              color: colors.textPrimary,
+            ),
           ),
         ],
       ),
@@ -286,7 +291,11 @@ class _RequestBuilderScreenState extends ConsumerState<RequestBuilderScreen>
                             color: colors.onPrimary,
                           ),
                         )
-                      : const Icon(Icons.send_rounded, size: 18),
+                      : AppSvgIcon(
+                          AppSvgAssets.send,
+                          size: 18,
+                          color: colors.onPrimary,
+                        ),
                   label: Text(
                     state.isSending ? 'Sending...' : 'Send Request',
                     maxLines: 1,

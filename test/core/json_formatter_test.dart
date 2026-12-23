@@ -45,8 +45,8 @@ void main() {
 
   group('JsonFormatter utilities', () {
     test('counts case-insensitive search matches', () {
-      const text = '{"name": "Ilham", "alias": "ilham_dev"}';
-      expect(JsonFormatter.countMatches(text, 'ilham'), 2);
+      const text = '{"name": "Alex", "alias": "alex_dev"}';
+      expect(JsonFormatter.countMatches(text, 'alex'), 2);
       expect(JsonFormatter.countMatches(text, 'missing'), 0);
       expect(JsonFormatter.countMatches(text, ''), 0);
     });

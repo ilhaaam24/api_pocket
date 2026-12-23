@@ -6,7 +6,6 @@ import 'package:api_pocket/features/environments/presentation/environments_scree
 import 'package:api_pocket/features/history/data/history_repository.dart';
 import 'package:api_pocket/features/history/presentation/history_screen.dart';
 import 'package:api_pocket/features/import_export/presentation/import_export_screen.dart';
-import 'package:api_pocket/features/premium/presentation/pro_upgrade_screen.dart';
 import 'package:api_pocket/features/settings/presentation/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -178,20 +177,7 @@ void main() {
     expect(find.text('Privacy & Local Storage'), findsOneWidget);
   });
 
-  testWidgets('ProUpgradeScreen and ImportExportScreen render cleanly',
-      (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          theme: AppTheme.dark,
-          home: const ProUpgradeScreen(),
-        ),
-      ),
-    );
-    expect(find.text('COMING SOON'), findsOneWidget);
-    expect(find.text('Up to 3'), findsOneWidget);
-    expect(find.text('Unlimited'), findsAtLeastNWidgets(3));
-
+  testWidgets('ImportExportScreen renders cleanly', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         key: const ValueKey('import_export_scope'),

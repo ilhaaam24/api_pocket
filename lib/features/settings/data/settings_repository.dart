@@ -16,7 +16,7 @@ class AppSettings {
   const AppSettings({
     this.timeoutSeconds = 30,
     this.allowLocalNetworkHttp = true,
-    this.themeMode = ThemeMode.dark,
+    this.themeMode = ThemeMode.light,
   });
 
   final int timeoutSeconds;

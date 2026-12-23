@@ -7,6 +7,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/json_formatter.dart';
+import '../../../shared/widgets/app_svg_icon.dart';
 import '../../../shared/widgets/http_method_badge.dart';
 import '../../request_builder/presentation/controllers/request_builder_controller.dart';
 import '../data/history_repository.dart';
@@ -97,7 +98,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
               child: TextField(
                 key: const Key('history_search_input'),
                 controller: _searchController,
@@ -107,10 +108,13 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   fillColor: colors.surface,
                   hintText: 'Filter by URL or method...',
                   isDense: true,
-                  prefixIcon: Icon(
-                    Icons.search_rounded,
-                    size: 18,
-                    color: colors.textMuted,
+                  prefixIcon: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: AppSvgIcon(
+                      AppSvgAssets.search,
+                      size: 16,
+                      color: colors.textMuted,
+                    ),
                   ),
                   suffixIcon: _query.isNotEmpty
                       ? IconButton(
@@ -164,7 +168,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   }
 
                   return ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 112),
                     itemCount: filtered.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {

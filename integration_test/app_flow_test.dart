@@ -43,7 +43,7 @@ void main() {
     );
 
     // Wait for Splash to navigate to Onboarding
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 2000));
     await tester.pumpAndSettle();
 
     // Skip onboarding to reach Home dashboard
@@ -76,15 +76,15 @@ void main() {
     expect(find.text('1'), findsAtLeastNWidgets(1));
 
     // Check Collections, History, and Settings tabs
-    await tester.tap(find.text('Collections'));
+    await tester.tap(find.byKey(const Key('nav_tab_collections')));
     await tester.pumpAndSettle();
     expect(find.text('General'), findsOneWidget);
 
-    await tester.tap(find.text('History'));
+    await tester.tap(find.byKey(const Key('nav_tab_history')));
     await tester.pumpAndSettle();
     expect(find.text('History'), findsAtLeastNWidgets(1));
 
-    await tester.tap(find.text('Settings'));
+    await tester.tap(find.byKey(const Key('nav_tab_settings')));
     await tester.pumpAndSettle();
     expect(find.text('Default Request Timeout'), findsOneWidget);
   });

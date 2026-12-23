@@ -60,14 +60,14 @@ void main() {
 
     await tester.enterText(
       find.byKey(const Key('json_body_input')),
-      '{"name":"Ilham"}',
+      '{"name":"Alex"}',
     );
     await tester.pumpAndSettle();
     expect(find.text('Valid JSON'), findsOneWidget);
 
     await tester.tap(find.text('Format JSON'));
     await tester.pumpAndSettle();
-    expect(find.text('{\n  "name": "Ilham"\n}'), findsOneWidget);
+    expect(find.text('{\n  "name": "Alex"\n}'), findsOneWidget);
 
     // Switch to Auth tab, select Bearer Token, and toggle visibility
     await tester.tap(find.text('Auth'));

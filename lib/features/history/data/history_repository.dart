@@ -93,7 +93,7 @@ class HistoryRepository {
   Future<int> recordExecution({
     required domain.ApiRequest request,
     required ApiResponse response,
-    int maxRetention = AppConstants.maxFreeHistoryRecords,
+    int maxRetention = AppConstants.maxHistoryRecords,
   }) async {
     final maskedHeaders = SensitiveDataMasker.maskHeaders(
       request.enabledHeadersMap,

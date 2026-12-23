@@ -12,7 +12,6 @@ abstract final class AppRoutes {
   static const String responseViewer = '/response-viewer';
   static const String environments = '/environments';
   static const String importExport = '/import-export';
-  static const String proUpgrade = '/pro-upgrade';
 
   static String collectionDetailPath(String id) => '/collections/$id';
 }

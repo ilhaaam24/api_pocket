@@ -137,6 +137,7 @@ void main() {
           body: '{"id":$i}',
           executedAt: DateTime(2026, 12, 16, 12, 0, i),
         ),
+        maxRetention: 50,
       );
     }
 

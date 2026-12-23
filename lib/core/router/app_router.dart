@@ -9,7 +9,6 @@ import '../../features/home/presentation/home_screen.dart';
 import '../../features/home/presentation/onboarding_screen.dart';
 import '../../features/home/presentation/splash_screen.dart';
 import '../../features/import_export/presentation/import_export_screen.dart';
-import '../../features/premium/presentation/pro_upgrade_screen.dart';
 import '../../features/request_builder/presentation/screens/request_builder_screen.dart';
 import '../../features/response_viewer/presentation/response_viewer_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -99,11 +98,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.importExport,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const ImportExportScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.proUpgrade,
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const ProUpgradeScreen(),
       ),
     ],
   );

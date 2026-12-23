@@ -3,12 +3,10 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../collections/data/collections_repository.dart';
@@ -114,13 +112,9 @@ class _ImportExportScreenState extends ConsumerState<ImportExportScreen> {
         return;
       }
 
-      final quotaNote = summary.skippedDueToQuota > 0
-          ? ' ${summary.skippedDueToQuota} collection(s) skipped due to Free tier limit.'
-          : '';
-
       setState(() {
         _statusMessage =
-            'Imported ${summary.importedCollections} collection(s) and ${summary.importedRequests} request(s).$quotaNote';
+            'Imported ${summary.importedCollections} collection(s) and ${summary.importedRequests} request(s).';
         _isError = false;
       });
     } on ImportValidationException catch (e) {
@@ -256,13 +250,6 @@ class _ImportExportScreenState extends ConsumerState<ImportExportScreen> {
                         color: colors.textPrimary,
                       ),
                     ),
-                    if (_statusMessage!.contains('Free tier limit')) ...[
-                      const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: () => context.push(AppRoutes.proUpgrade),
-                        child: const Text('View Pro Limits'),
-                      ),
-                    ],
                   ],
                 ),
               ),

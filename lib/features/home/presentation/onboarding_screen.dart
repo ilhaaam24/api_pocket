@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/app_svg_icon.dart';
 import 'onboarding_controller.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -47,24 +48,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final colors = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
-    final slides = <_OnboardingSlide>[
+    const slides = <_OnboardingSlide>[
       _OnboardingSlide(
-        icon: Icons.bolt_rounded,
-        accent: colors.primary,
+        svgAsset: AppSvgAssets.newRequest,
         title: 'Test REST APIs from your phone',
         description:
             'Send GET, POST, PUT, PATCH, and DELETE requests with headers, query params, and JSON body.',
       ),
       _OnboardingSlide(
-        icon: Icons.data_object_rounded,
-        accent: colors.success,
+        svgAsset: AppSvgAssets.logo,
         title: 'Inspect JSON responses clearly',
         description:
             'Read syntax-highlighted JSON, status codes, latency, and payload size without clutter.',
       ),
       _OnboardingSlide(
-        icon: Icons.shield_outlined,
-        accent: colors.warning,
+        svgAsset: AppSvgAssets.shield,
         title: 'Offline workspace, private tokens',
         description:
             'Keep collections, history, and environments on your device with credentials in Android Keystore.',
@@ -101,16 +99,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Container(
-                          width: 68,
-                          height: 68,
+                          width: 76,
+                          height: 76,
                           decoration: BoxDecoration(
-                            color: slide.accent.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(20),
+                            color: colors.surface,
+                            borderRadius: BorderRadius.circular(24),
                           ),
-                          child: Icon(
-                            slide.icon,
-                            size: 32,
-                            color: slide.accent,
+                          child: Center(
+                            child: AppSvgIcon(
+                              slide.svgAsset,
+                              size: 32,
+                              color: colors.primary,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 28),
@@ -170,14 +170,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
 class _OnboardingSlide {
   const _OnboardingSlide({
-    required this.icon,
-    required this.accent,
+    required this.svgAsset,
     required this.title,
     required this.description,
   });
 
-  final IconData icon;
-  final Color accent;
+  final String svgAsset;
   final String title;
   final String description;
 }

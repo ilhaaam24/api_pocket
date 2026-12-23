@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/json_formatter.dart';
+import '../../../shared/widgets/app_svg_icon.dart';
+import '../../../shared/widgets/request_lifecycle_stepper.dart';
 import '../domain/entities/api_response.dart';
 import 'response_controller.dart';
 import 'widgets/json_syntax_highlighter.dart';
@@ -104,33 +106,11 @@ class _ResponseViewerScreenState extends ConsumerState<ResponseViewerScreen>
       _searchQuery,
     );
 
+    final sizeLabel = JsonFormatter.formatBytes(response.responseSize);
+
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            const Text('Response'),
-            const SizedBox(width: 10),
-            Flexible(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.13),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  statusBadgeText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.monoSmall.copyWith(
-                    fontSize: 11,
-                    color: statusColor,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+        title: const Text('Response'),
         actions: [
           if (!response.hasError && response.body.isNotEmpty)
             IconButton(
@@ -140,66 +120,111 @@ class _ResponseViewerScreenState extends ConsumerState<ResponseViewerScreen>
                 formatted.isValidJson ? formatted.formattedText : response.body,
                 'Response body',
               ),
-              icon: const Icon(Icons.copy_rounded, size: 20),
+              icon: AppSvgIcon(
+                AppSvgAssets.copy,
+                size: 20,
+                color: colors.textPrimary,
+              ),
             ),
         ],
       ),
       body: SafeArea(
         child: Column(
           children: [
+            // Header strip & lifecycle stepper echoing the Details reference screen
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _MetricColumn(
-                        label: 'Status',
-                        value: response.statusCode != null
-                            ? '${response.statusCode}'
-                            : 'ERR',
-                        color: statusColor,
-                      ),
-                    ),
-                    Container(width: 1, height: 28, color: colors.divider),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 14),
-                        child: _MetricColumn(
-                          label: 'Duration',
-                          value: '${response.durationMs} ms',
-                          color: colors.primary,
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: colors.surface,
+                          shape: BoxShape.circle,
                         ),
-                      ),
-                    ),
-                    Container(width: 1, height: 28, color: colors.divider),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 14),
-                        child: _MetricColumn(
-                          label: 'Size',
-                          value: JsonFormatter.formatBytes(
-                            response.responseSize,
+                        child: Center(
+                          child: AppSvgIcon(
+                            AppSvgAssets.logo,
+                            size: 20,
+                            color: colors.primary,
                           ),
-                          color: colors.textPrimary,
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              response.statusCode != null
+                                  ? '${response.statusCode}'
+                                  : 'ERR',
+                              style: AppTypography.monoLarge.copyWith(
+                                color: statusColor,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              response.finalUrl ?? 'HTTP Response',
+                              style: textTheme.bodySmall,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: statusColor.withValues(alpha: 0.13),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          statusBadgeText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.monoSmall.copyWith(
+                            fontSize: 11,
+                            color: statusColor,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  RequestLifecycleStepper(
+                    stages: [
+                      const LifecycleStage(
+                        label: 'Sent',
+                        caption: 'HTTP',
+                        completed: true,
+                      ),
+                      LifecycleStage(
+                        label: 'Duration',
+                        caption: '${response.durationMs} ms',
+                        completed: !response.hasError,
+                      ),
+                      LifecycleStage(
+                        label: 'Size',
+                        caption: sizeLabel,
+                        completed: !response.hasError,
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
             if (response.warningMessage != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: _BannerCard(
                   message: response.warningMessage!,
                   color: colors.warning,
@@ -208,7 +233,7 @@ class _ResponseViewerScreenState extends ConsumerState<ResponseViewerScreen>
               ),
             if (response.isTruncated)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: _BannerCard(
                   message:
                       'Response exceeded the size limit and was truncated to keep the app stable.',
@@ -221,7 +246,6 @@ class _ResponseViewerScreenState extends ConsumerState<ResponseViewerScreen>
                 child: ResponseErrorView(
                   message: response.error!,
                   errorType: response.errorType,
-                  url: response.finalUrl,
                 ),
               )
             else ...[
@@ -240,7 +264,7 @@ class _ResponseViewerScreenState extends ConsumerState<ResponseViewerScreen>
                           const SizedBox(width: 5),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 5,
+                              horizontal: 6,
                               vertical: 1,
                             ),
                             decoration: BoxDecoration(
@@ -310,7 +334,7 @@ class _ResponseViewerScreenState extends ConsumerState<ResponseViewerScreen>
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
           child: Row(
             children: [
               Expanded(
@@ -325,10 +349,13 @@ class _ResponseViewerScreenState extends ConsumerState<ResponseViewerScreen>
                     fillColor: colors.surface,
                     hintText: 'Search in response...',
                     isDense: true,
-                    prefixIcon: Icon(
-                      Icons.search_rounded,
-                      size: 18,
-                      color: colors.textMuted,
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: AppSvgIcon(
+                        AppSvgAssets.search,
+                        size: 16,
+                        color: colors.textMuted,
+                      ),
                     ),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
@@ -358,15 +385,16 @@ class _ResponseViewerScreenState extends ConsumerState<ResponseViewerScreen>
                   ),
                   decoration: BoxDecoration(
                     color: matchCount > 0
-                        ? colors.primaryContainer
+                        ? colors.primary
                         : colors.surface,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     matchCount == 1 ? '1 match' : '$matchCount matches',
                     style: AppTypography.monoSmall.copyWith(
                       fontSize: 11,
-                      color: matchCount > 0 ? colors.primary : colors.textMuted,
+                      color:
+                          matchCount > 0 ? colors.onPrimary : colors.textMuted,
                     ),
                   ),
                 ),
@@ -376,7 +404,7 @@ class _ResponseViewerScreenState extends ConsumerState<ResponseViewerScreen>
         ),
         if (!formatted.isValidJson)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: _BannerCard(
               message: formatted.isBinary
                   ? 'Binary content detected. Showing byte summary instead of JSON.'
@@ -387,17 +415,24 @@ class _ResponseViewerScreenState extends ConsumerState<ResponseViewerScreen>
           ),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: JsonSyntaxHighlighter(
-                    text: formatted.formattedText,
-                    isJson: formatted.isValidJson,
-                    searchQuery: _searchQuery,
-                  ),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            child: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: colors.surfaceElevated,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: JsonSyntaxHighlighter(
+                  text: formatted.formattedText,
+                  isJson: formatted.isValidJson,
+                  searchQuery: _searchQuery,
                 ),
               ),
             ),
@@ -421,7 +456,7 @@ class _ResponseViewerScreenState extends ConsumerState<ResponseViewerScreen>
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
@@ -429,52 +464,24 @@ class _ResponseViewerScreenState extends ConsumerState<ResponseViewerScreen>
             TextButton.icon(
               key: const Key('copy_raw_response_button'),
               onPressed: () => _copyToClipboard(response.body, 'Raw response'),
-              icon: const Icon(Icons.copy_rounded, size: 16),
+              icon: AppSvgIcon(
+                AppSvgAssets.copy,
+                size: 16,
+                color: colors.textPrimary,
+              ),
               label: const Text('Copy Raw'),
             ),
           ],
         ),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             child: SelectableText(
               response.body,
               style: AppTypography.monoMedium,
             ),
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _MetricColumn extends StatelessWidget {
-  const _MetricColumn({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTypography.monoLarge.copyWith(
-            color: color,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }
@@ -499,7 +506,7 @@ class _BannerCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.11),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

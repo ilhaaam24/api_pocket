@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/security/sensitive_data_masker.dart';
 import '../../collections/data/collections_repository.dart';
-import '../../premium/domain/entitlement_policy.dart';
 import '../../request_builder/domain/entities/api_request.dart';
 import '../../request_builder/domain/entities/auth_config.dart';
 import '../../request_builder/domain/entities/http_method.dart';
@@ -15,7 +14,6 @@ final collectionImportExportServiceProvider =
     Provider<CollectionImportExportService>(
   (ref) => CollectionImportExportService(
     collectionsRepository: ref.watch(collectionsRepositoryProvider),
-    entitlementPolicy: ref.watch(entitlementPolicyProvider),
   ),
 );
 
@@ -32,22 +30,18 @@ class ImportSummary {
   const ImportSummary({
     required this.importedCollections,
     required this.importedRequests,
-    required this.skippedDueToQuota,
   });
 
   final int importedCollections;
   final int importedRequests;
-  final int skippedDueToQuota;
 }
 
 class CollectionImportExportService {
   CollectionImportExportService({
     required this.collectionsRepository,
-    required this.entitlementPolicy,
   });
 
   final CollectionsRepository collectionsRepository;
-  final EntitlementPolicy entitlementPolicy;
 
   static const int currentSchemaVersion = 1;
   static const int maxImportBytes = 2 * 1024 * 1024;
@@ -194,23 +188,14 @@ class CollectionImportExportService {
       );
     }
 
-    final existingCollections = await collectionsRepository.getCollections();
-    var currentCount = existingCollections.length;
     var importedCols = 0;
     var importedReqs = 0;
-    var skippedQuota = 0;
 
     for (final col in parsedCollections) {
-      if (!entitlementPolicy.canCreateCollection(currentCount)) {
-        skippedQuota++;
-        continue;
-      }
-
       final colId = await collectionsRepository.createCollection(
         name: col.name,
         description: col.description,
       );
-      currentCount++;
       importedCols++;
 
       for (final req in col.requests) {
@@ -222,7 +207,6 @@ class CollectionImportExportService {
     return ImportSummary(
       importedCollections: importedCols,
       importedRequests: importedReqs,
-      skippedDueToQuota: skippedQuota,
     );
   }
 

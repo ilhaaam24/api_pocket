@@ -1,0 +1,109 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgGlow" cx="512" cy="360" r="650" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B1E26"/>
+      <stop offset="55%" stop-color="#101217"/>
+      <stop offset="100%" stop-color="#0A0B0E"/>
+    </radialGradient>
+
+    <linearGradient id="leftFacetGrad" x1="186" y1="512" x2="412" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#D9DEE7"/>
+      <stop offset="78%" stop-color="#858C99"/>
+      <stop offset="100%" stop-color="#484D58"/>
+    </linearGradient>
+
+    <linearGradient id="rightFacetGrad" x1="838" y1="512" x2="612" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#D9DEE7"/>
+      <stop offset="78%" stop-color="#858C99"/>
+      <stop offset="100%" stop-color="#484D58"/>
+    </linearGradient>
+
+    <linearGradient id="luminousWhite" x1="512" y1="250" x2="512" y2="774" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#F6F8FC"/>
+      <stop offset="100%" stop-color="#E5E9F1"/>
+    </linearGradient>
+
+    <linearGradient id="slashGrad" x1="454" y1="734" x2="570" y2="290" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9BA2B0"/>
+      <stop offset="45%" stop-color="#EEF1F6"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bgGlow)"/>
+
+  <!-- Left Folded Chevron "<" -->
+  <g transform="translate(-22 0)">
+    <path
+      d="M402 270
+         C416 256 440 266 440 286
+         V362
+         C440 374 435 385 426 393
+         L304 512
+         L426 631
+         C435 639 440 650 440 662
+         V738
+         C440 758 416 768 402 754
+         L214 568
+         C186 540 186 484 214 456
+         L402 270 Z"
+      fill="url(#leftFacetGrad)"/>
+
+    <path
+      d="M402 270
+         C416 256 440 266 440 286
+         V362
+         C440 374 435 385 426 393
+         L304 512
+         L214 512
+         C195 512 190 480 214 456
+         L402 270 Z"
+      fill="url(#luminousWhite)"
+      fill-opacity="0.93"/>
+  </g>
+
+  <!-- Right Folded Chevron ">" -->
+  <g transform="translate(22 0)">
+    <path
+      d="M622 270
+         C608 256 584 266 584 286
+         V362
+         C584 374 589 385 598 393
+         L720 512
+         L598 631
+         C589 639 584 650 584 662
+         V738
+         C584 758 608 768 622 754
+         L810 568
+         C838 540 838 484 810 456
+         L622 270 Z"
+      fill="url(#rightFacetGrad)"/>
+
+    <path
+      d="M622 754
+         C608 768 584 758 584 738
+         V662
+         C584 650 589 639 598 631
+         L720 512
+         L810 512
+         C829 512 834 544 810 568
+         L622 754 Z"
+      fill="url(#luminousWhite)"
+      fill-opacity="0.93"/>
+  </g>
+
+  <!-- Central API Slash "/" with balanced breathing room -->
+  <path
+    d="M536 296
+       C547 282 570 291 566 310
+       L488 728
+       C484 744 463 744 455 730
+       L450 718
+       C447 711 447 704 449 696
+       L527 310
+       C529 304 532 299 536 296 Z"
+    fill="url(#slashGrad)"/>
+</svg>

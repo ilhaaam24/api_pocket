@@ -9,5 +9,5 @@
 - Response Viewer with status/duration/size metrics, Pretty JSON with custom syntax highlighting and live search, Raw view, Headers view, clipboard copy actions, and tailored network error views.
 - Offline-first Drift SQLite database (7 tables) with Android Keystore secure storage for tokens and secret environment variables, masked request history snapshots (50-record Free retention), and Android cloud backup exclusion rules.
 - Portable JSON Import/Export excluding secrets with strict 2 MB size and schema validation.
-- Free tier quota policy (3 collections, 2 environments, 50 history), honest Pro Upgrade comparison screen, and Settings screen with timeout control, local HTTP toggle, and double-confirmed data wipe.
+- Completely free and unlimited Collections, Environments, and Import/Export with no paywalls or ads, plus Settings screen with Light/Dark theme switch, timeout control, local HTTP toggle, and double-confirmed data wipe.
 - Unit, widget, real-HTTP E2E, and integration test suites (47 automated tests).

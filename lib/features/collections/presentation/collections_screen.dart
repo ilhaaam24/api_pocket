@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../shared/widgets/app_svg_icon.dart';
 import '../../../shared/widgets/http_method_badge.dart';
-import '../../premium/domain/entitlement_policy.dart';
 import '../../request_builder/presentation/controllers/request_builder_controller.dart';
 import '../data/collections_repository.dart';
 
@@ -78,14 +78,6 @@ class CollectionsScreen extends ConsumerWidget {
 
     final repo = ref.read(collectionsRepositoryProvider);
     if (existing == null) {
-      final policy = ref.read(entitlementPolicyProvider);
-      final current = await repo.getCollections();
-      if (!policy.canCreateCollection(current.length)) {
-        if (context.mounted) {
-          _showLimitReachedDialog(context, policy.maxCollections ?? 3);
-        }
-        return;
-      }
       await repo.createCollection(
         name: nameController.text.trim(),
         description: descController.text.trim(),
@@ -97,31 +89,6 @@ class CollectionsScreen extends ConsumerWidget {
         description: descController.text.trim(),
       );
     }
-  }
-
-  void _showLimitReachedDialog(BuildContext context, int maxCount) {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Free Limit Reached'),
-        content: Text(
-          'API Pocket Free supports up to $maxCount collections. Upgrade to Pro for unlimited collections.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              context.push(AppRoutes.proUpgrade);
-            },
-            child: const Text('View Pro'),
-          ),
-        ],
-      ),
-    );
   }
 
   Future<void> _confirmDeleteCollection(
@@ -189,17 +156,17 @@ class CollectionsScreen extends ConsumerWidget {
             if (collections.isEmpty) {
               return Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 112),
                   child: Card(
                     child: Padding(
                       padding: const EdgeInsets.all(24),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.folder_outlined,
-                            size: 40,
-                            color: colors.primary,
+                          AppSvgIcon(
+                            AppSvgAssets.emptyWorkspace,
+                            size: 56,
+                            color: colors.textMuted,
                           ),
                           const SizedBox(height: 14),
                           Text('No collections yet',
@@ -210,7 +177,7 @@ class CollectionsScreen extends ConsumerWidget {
                             style: textTheme.bodySmall,
                             textAlign: TextAlign.center,
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 18),
                           FilledButton.icon(
                             onPressed: () =>
                                 _showCollectionDialog(context, ref),
@@ -226,7 +193,7 @@ class CollectionsScreen extends ConsumerWidget {
             }
 
             return ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 112),
               itemCount: collections.length,
               separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
@@ -236,19 +203,21 @@ class CollectionsScreen extends ConsumerWidget {
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16,
-                      vertical: 6,
+                      vertical: 8,
                     ),
                     leading: Container(
-                      width: 40,
-                      height: 40,
+                      width: 42,
+                      height: 42,
                       decoration: BoxDecoration(
-                        color: colors.primaryContainer,
-                        borderRadius: BorderRadius.circular(12),
+                        color: colors.surfaceElevated,
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Icon(
-                        Icons.folder_rounded,
-                        color: colors.primary,
-                        size: 20,
+                      child: Center(
+                        child: AppSvgIcon(
+                          AppSvgAssets.navCollections,
+                          color: colors.primary,
+                          size: 20,
+                        ),
                       ),
                     ),
                     title: Text(item.name, style: textTheme.titleSmall),

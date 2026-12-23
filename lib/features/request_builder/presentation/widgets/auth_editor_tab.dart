@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../shared/widgets/app_svg_icon.dart';
 import '../../domain/entities/auth_config.dart';
 
 class AuthEditorTab extends StatefulWidget {
@@ -81,14 +82,14 @@ class _AuthEditorTabState extends State<AuthEditorTab> {
             final selected = widget.auth.type == type;
             return ChoiceChip(
               selected: selected,
-              selectedColor: colors.primaryContainer,
+              selectedColor: colors.primary,
               backgroundColor: colors.surface,
               side: BorderSide.none,
               showCheckmark: false,
               label: Text(
                 type.label,
                 style: TextStyle(
-                  color: selected ? colors.primary : colors.textPrimary,
+                  color: selected ? colors.onPrimary : colors.textPrimary,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
@@ -195,8 +196,8 @@ class _AuthEditorTabState extends State<AuthEditorTab> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.shield_outlined,
+                AppSvgIcon(
+                  AppSvgAssets.shield,
                   size: 18,
                   color: colors.success,
                 ),

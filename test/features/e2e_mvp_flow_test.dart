@@ -10,7 +10,6 @@ import 'package:api_pocket/features/collections/data/collections_repository.dart
 import 'package:api_pocket/features/environments/data/environments_repository.dart';
 import 'package:api_pocket/features/history/data/history_repository.dart';
 import 'package:api_pocket/features/import_export/data/collection_import_export_service.dart';
-import 'package:api_pocket/features/premium/domain/entitlement_policy.dart';
 import 'package:api_pocket/features/request_builder/data/repositories/dio_http_request_repository.dart';
 import 'package:api_pocket/features/request_builder/domain/entities/api_request.dart'
     as domain;
@@ -144,7 +143,6 @@ void main() {
     );
     importExport = CollectionImportExportService(
       collectionsRepository: collectionsRepo,
-      entitlementPolicy: const EntitlementPolicy(isPro: false),
     );
   });
 

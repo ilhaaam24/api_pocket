@@ -2,7 +2,6 @@ import 'package:api_pocket/core/database/app_database.dart';
 import 'package:api_pocket/core/security/secure_storage.dart';
 import 'package:api_pocket/features/collections/data/collections_repository.dart';
 import 'package:api_pocket/features/import_export/data/collection_import_export_service.dart';
-import 'package:api_pocket/features/premium/domain/entitlement_policy.dart';
 import 'package:api_pocket/features/request_builder/domain/entities/api_request.dart'
     as domain;
 import 'package:api_pocket/features/request_builder/domain/entities/auth_config.dart';
@@ -32,24 +31,6 @@ class _InMemorySecureStorage extends SecureStorageService {
 }
 
 void main() {
-  group('EntitlementPolicy', () {
-    test('enforces Free tier limits and unlocks Pro limits', () {
-      const free = EntitlementPolicy(isPro: false);
-      expect(free.maxCollections, 3);
-      expect(free.maxEnvironments, 2);
-      expect(free.maxHistoryRecords, 50);
-      expect(free.canCreateCollection(2), isTrue);
-      expect(free.canCreateCollection(3), isFalse);
-      expect(free.canCreateEnvironment(1), isTrue);
-      expect(free.canCreateEnvironment(2), isFalse);
-
-      const pro = EntitlementPolicy(isPro: true);
-      expect(pro.maxCollections, isNull);
-      expect(pro.canCreateCollection(100), isTrue);
-      expect(pro.canCreateEnvironment(50), isTrue);
-    });
-  });
-
   group('CollectionImportExportService', () {
     late AppDatabase db;
     late CollectionsRepository collectionsRepo;
@@ -63,7 +44,6 @@ void main() {
       );
       service = CollectionImportExportService(
         collectionsRepository: collectionsRepo,
-        entitlementPolicy: const EntitlementPolicy(isPro: false),
       );
     });
 
@@ -112,7 +92,6 @@ void main() {
       final summary = await service.importCollectionsFromJson(exportedJson);
       expect(summary.importedCollections, 1);
       expect(summary.importedRequests, 1);
-      expect(summary.skippedDueToQuota, 0);
 
       final restoredCols = await collectionsRepo.getCollections();
       expect(restoredCols.length, 1);
@@ -138,8 +117,7 @@ void main() {
       );
     });
 
-    test('skips collections beyond Free tier limit of 3 during import',
-        () async {
+    test('imports all collections with no paywall limit', () async {
       const payload = '''
       {
         "schemaVersion": 1,
@@ -147,14 +125,14 @@ void main() {
           {"name": "Col 1", "requests": []},
           {"name": "Col 2", "requests": []},
           {"name": "Col 3", "requests": []},
-          {"name": "Col 4", "requests": []}
+          {"name": "Col 4", "requests": []},
+          {"name": "Col 5", "requests": []}
         ]
       }
       ''';
 
       final summary = await service.importCollectionsFromJson(payload);
-      expect(summary.importedCollections, 3);
-      expect(summary.skippedDueToQuota, 1);
+      expect(summary.importedCollections, 5);
     });
   });
 }

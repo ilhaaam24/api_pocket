@@ -38,7 +38,7 @@ void main() {
       statusMessage: 'OK',
       durationMs: 124,
       responseSize: 1228,
-      body: '{"success":true,"data":{"id":101,"name":"Ilham","owner":"ilham"}}',
+      body: '{"success":true,"data":{"id":101,"name":"Alex","owner":"alex"}}',
       headers: const {
         'content-type': ['application/json; charset=utf-8'],
         'x-request-id': ['req-001'],
@@ -56,7 +56,7 @@ void main() {
     // Search in Pretty JSON
     await tester.enterText(
       find.byKey(const Key('response_search_input')),
-      'ilham',
+      'alex',
     );
     await tester.pumpAndSettle();
     expect(find.text('2 matches'), findsOneWidget);

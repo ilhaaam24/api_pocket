@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../core/router/app_routes.dart';
 import '../../../core/security/sensitive_data_masker.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../premium/domain/entitlement_policy.dart';
 import '../data/environments_repository.dart';
 
 class EnvironmentsScreen extends ConsumerWidget {
@@ -49,43 +46,10 @@ class EnvironmentsScreen extends ConsumerWidget {
     );
 
     if (created == true) {
-      final policy = ref.read(entitlementPolicyProvider);
-      final currentEnvs = ref.read(environmentsStreamProvider).value ?? const [];
-      if (!policy.canCreateEnvironment(currentEnvs.length)) {
-        if (context.mounted) {
-          _showEnvironmentLimitDialog(context, policy.maxEnvironments ?? 2);
-        }
-        return;
-      }
       await ref
           .read(environmentsRepositoryProvider)
           .createEnvironment(controller.text.trim(), activate: true);
     }
-  }
-
-  void _showEnvironmentLimitDialog(BuildContext context, int maxCount) {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Free Limit Reached'),
-        content: Text(
-          'API Pocket Free supports up to $maxCount environments. Upgrade to Pro for unlimited environments.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              context.push(AppRoutes.proUpgrade);
-            },
-            child: const Text('View Pro'),
-          ),
-        ],
-      ),
-    );
   }
 
   Future<void> _showAddVariableDialog(

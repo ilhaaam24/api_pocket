@@ -88,7 +88,7 @@ class _BodyEditorTabState extends State<BodyEditorTab> {
           decoration: InputDecoration(
             fillColor: colors.surface,
             hintText:
-                '{\n  "name": "Ilham",\n  "email": "ilham@example.com"\n}',
+                '{\n  "name": "Alex",\n  "email": "alex@example.com"\n}',
             hintStyle: TextStyle(
               fontFamily: AppTypography.monoFontFamily,
               color: colors.textMuted,
