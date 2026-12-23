@@ -1,0 +1,77 @@
+<svg width="1024" height="500" viewBox="0 0 1024 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="fgBg" cx="300" cy="220" r="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1C2029"/>
+      <stop offset="55%" stop-color="#101218"/>
+      <stop offset="100%" stop-color="#0A0B0E"/>
+    </radialGradient>
+    <linearGradient id="fgLeft" x1="186" y1="512" x2="412" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#D9DEE7"/>
+      <stop offset="78%" stop-color="#858C99"/>
+      <stop offset="100%" stop-color="#484D58"/>
+    </linearGradient>
+    <linearGradient id="fgRight" x1="838" y1="512" x2="612" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#D9DEE7"/>
+      <stop offset="78%" stop-color="#858C99"/>
+      <stop offset="100%" stop-color="#484D58"/>
+    </linearGradient>
+    <linearGradient id="fgWhite" x1="512" y1="250" x2="512" y2="774" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E5E9F1"/>
+    </linearGradient>
+    <linearGradient id="fgSlash" x1="454" y1="734" x2="570" y2="290" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9BA2B0"/>
+      <stop offset="50%" stop-color="#EEF1F6"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="500" fill="url(#fgBg)"/>
+
+  <!-- Subtle architectural grid dots on right background -->
+  <g opacity="0.06" fill="#FFFFFF">
+    <circle cx="760" cy="100" r="2"/><circle cx="800" cy="100" r="2"/><circle cx="840" cy="100" r="2"/><circle cx="880" cy="100" r="2"/><circle cx="920" cy="100" r="2"/>
+    <circle cx="760" cy="140" r="2"/><circle cx="800" cy="140" r="2"/><circle cx="840" cy="140" r="2"/><circle cx="880" cy="140" r="2"/><circle cx="920" cy="140" r="2"/>
+    <circle cx="760" cy="180" r="2"/><circle cx="800" cy="180" r="2"/><circle cx="840" cy="180" r="2"/><circle cx="880" cy="180" r="2"/><circle cx="920" cy="180" r="2"/>
+    <circle cx="760" cy="360" r="2"/><circle cx="800" cy="360" r="2"/><circle cx="840" cy="360" r="2"/><circle cx="880" cy="360" r="2"/><circle cx="920" cy="360" r="2"/>
+    <circle cx="760" cy="400" r="2"/><circle cx="800" cy="400" r="2"/><circle cx="840" cy="400" r="2"/><circle cx="880" cy="400" r="2"/><circle cx="920" cy="400" r="2"/>
+  </g>
+
+  <!-- Brand Emblem Card -->
+  <rect x="88" y="138" width="224" height="224" rx="54" fill="#171A22" stroke="#282D3A" stroke-width="2"/>
+  <g transform="translate(88 138) scale(0.21875)">
+    <g transform="translate(-22 0)">
+      <path d="M402 270C416 256 440 266 440 286V362C440 374 435 385 426 393L304 512L426 631C435 639 440 650 440 662V738C440 758 416 768 402 754L214 568C186 540 186 484 214 456L402 270Z" fill="url(#fgLeft)"/>
+      <path d="M402 270C416 256 440 266 440 286V362C440 374 435 385 426 393L304 512H214C195 512 190 480 214 456L402 270Z" fill="url(#fgWhite)" fill-opacity="0.93"/>
+    </g>
+    <g transform="translate(22 0)">
+      <path d="M622 270C608 256 584 266 584 286V362C584 374 589 385 598 393L720 512L598 631C589 639 584 650 584 662V738C584 758 608 768 622 754L810 568C838 540 838 484 810 456L622 270Z" fill="url(#fgRight)"/>
+      <path d="M622 754C608 768 584 758 584 738V662C584 650 589 639 598 631L720 512H810C829 512 834 544 810 568L622 754Z" fill="url(#fgWhite)" fill-opacity="0.93"/>
+    </g>
+    <path d="M536 296C547 282 570 291 566 310L488 728C484 744 463 744 455 730L450 718C447 711 447 704 449 696L527 310C529 304 532 299 536 296Z" fill="url(#fgSlash)"/>
+  </g>
+
+  <!-- Title & Tagline -->
+  <text x="364" y="218" fill="#FFFFFF" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-1.5">API Pocket</text>
+  <text x="364" y="268" fill="#9FA7B6" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="25" font-weight="400">Your API testing workspace, anywhere.</text>
+
+  <!-- Crisp Monochrome Method Pills -->
+  <g transform="translate(364 312)">
+    <rect x="0" y="0" width="84" height="38" rx="19" fill="#1B9A69" fill-opacity="0.18"/>
+    <text x="42" y="25" text-anchor="middle" fill="#4AD29F" font-family="JetBrains Mono, Menlo, monospace" font-size="15" font-weight="700">GET</text>
+
+    <rect x="98" y="0" width="92" height="38" rx="19" fill="#C87D1D" fill-opacity="0.18"/>
+    <text x="144" y="25" text-anchor="middle" fill="#F2BE72" font-family="JetBrains Mono, Menlo, monospace" font-size="15" font-weight="700">POST</text>
+
+    <rect x="204" y="0" width="84" height="38" rx="19" fill="#3A72E8" fill-opacity="0.18"/>
+    <text x="246" y="25" text-anchor="middle" fill="#7BA8FF" font-family="JetBrains Mono, Menlo, monospace" font-size="15" font-weight="700">PUT</text>
+
+    <rect x="302" y="0" width="110" height="38" rx="19" fill="#D64556" fill-opacity="0.18"/>
+    <text x="357" y="25" text-anchor="middle" fill="#F2808D" font-family="JetBrains Mono, Menlo, monospace" font-size="15" font-weight="700">DELETE</text>
+
+    <rect x="426" y="0" width="144" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.1"/>
+    <text x="498" y="25" text-anchor="middle" fill="#E4E8F0" font-family="Inter, -apple-system, sans-serif" font-size="14" font-weight="600">Offline-First</text>
+  </g>
+</svg>

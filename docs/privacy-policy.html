@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — API Pocket</title>
+  <meta name="description" content="Privacy Policy for API Pocket (com.apipocket.app), an offline-first, completely free REST API client for Android.">
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --ink: #0d0e12;
+      --muted: #666d7c;
+      --border: #e6eaf0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1014;
+        --surface: #161920;
+        --ink: #f0f2f7;
+        --muted: #8b93a4;
+        --border: #262b36;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    .top-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .card {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 32px 28px;
+    }
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 28px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    h2 {
+      font-size: 17px;
+      font-weight: 600;
+      margin-top: 24px;
+      margin-bottom: 8px;
+    }
+    p, li {
+      color: var(--muted);
+      font-size: 15px;
+    }
+    p { margin-bottom: 10px; }
+    ul {
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+    li { margin-bottom: 6px; }
+    a { color: var(--ink); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="top-link" href="./">&larr; Back to API Pocket</a>
+    <article class="card">
+      <h1>Privacy Policy for API Pocket</h1>
+      <p class="meta">
+        Effective Date: December 23, 2026 &middot; Application ID: <code>com.apipocket.app</code>
+      </p>
+
+      <h2>1. Overview</h2>
+      <p>
+        API Pocket is a completely free, offline-first REST API client for Android.
+        The app does not require an account, does not display advertisements, and does not operate a backend server.
+      </p>
+
+      <h2>2. Data Stored Locally on Your Device</h2>
+      <p>All workspace data you create remains strictly on your device:</p>
+      <ul>
+        <li>Collections, saved HTTP requests, headers, query parameters, non-secret environment variables, and request history snapshots are stored in a local SQLite database.</li>
+        <li>Sensitive credentials (Bearer tokens, Basic Auth usernames and passwords, and secret environment variables) are stored in encrypted device storage via Android Keystore and referenced only by opaque IDs in the local database.</li>
+        <li>Sensitive headers such as Authorization, Cookie, and API keys are masked before saving request history snapshots.</li>
+        <li>Local databases and secure storage files are excluded from unencrypted Android cloud backups.</li>
+      </ul>
+
+      <h2>3. Direct Network Requests</h2>
+      <p>
+        When you send a request, API Pocket connects directly from your device to the URL you entered.
+        API Pocket does not route, proxy, log, or transmit your requests or responses to any developer-owned server.
+      </p>
+
+      <h2>4. Import and Export</h2>
+      <p>
+        When you export collections, API Pocket generates a local JSON file containing collection and request structure.
+        Bearer tokens, Basic Auth passwords, and sensitive headers are excluded from exported files.
+      </p>
+
+      <h2>5. Data Collection and Third-Party Sharing</h2>
+      <p>
+        API Pocket does not collect personal data, does not include third-party advertising or analytics SDKs, and does not sell or share user data with any third party.
+      </p>
+
+      <h2>6. Data Deletion</h2>
+      <p>
+        You can clear request history or permanently erase all local data—including encrypted credentials—at any time from
+        <code>Settings &gt; Delete All Local Data</code>, or by uninstalling the app from your device.
+      </p>
+
+      <h2>7. Children&rsquo;s Privacy</h2>
+      <p>
+        API Pocket is a developer utility and is not directed to children under 13. Because the app collects no personal information, no children&rsquo;s data is collected or stored remotely.
+      </p>
+
+      <h2>8. Changes to This Policy</h2>
+      <p>
+        If this policy is updated in a future release, the revised version and effective date will be published at this URL.
+      </p>
+
+      <h2>9. Contact</h2>
+      <p>
+        For privacy questions or support, please open an issue at
+        <a href="https://github.com/ilhaaam24/api_pocket/issues">github.com/ilhaaam24/api_pocket/issues</a>
+        or contact the developer via the support email listed on the Google Play Store listing.
+      </p>
+    </article>
+  </main>
+</body>
+</html>
